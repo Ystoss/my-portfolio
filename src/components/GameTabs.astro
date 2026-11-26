@@ -1,0 +1,180 @@
+---
+import BlogPostCard from "@/components/BlogPostCard.astro";
+import { CATEGORIES, getGames } from "@/utils/games";
+
+const games = await getGames();
+const groups = CATEGORIES.map((category) => ({
+  ...category,
+  posts: games.filter((post) => post.data.category === category.id),
+}));
+---
+
+<!--
+  Tabs "Games / Game Jams / Prototypes" (see DESIGN.md > Tabs).
+  Used on the homepage and on /games. The URL hash (#games, #jams,
+  #prototypes) opens a tab directly, e.g. /games#jams.
+-->
+<div class="w-full" data-game-tabs>
+  <div
+    role="tablist"
+    aria-label="Project categories"
+    class="flex items-end gap-1 sm:gap-2 border-b-2 border-white"
+  >
+    {
+      groups.map((group, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${group.id}`}
+          aria-controls={`panel-${group.id}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={group.id}
+          class="game-tab"
+        >
+          <span>{group.label}</span>
+          <span class="game-tab-count">[{group.posts.length}]</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    groups.map((group, i) => (
+      <div
+        role="tabpanel"
+        id={`panel-${group.id}`}
+        aria-labelledby={`tab-${group.id}`}
+        hidden={i !== 0}
+        class="pt-6"
+      >
+        {group.posts.length > 0 ? (
+          <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+            {group.posts.map((post) => (
+              <BlogPostCard
+                slug={post.id}
+                title={post.data.title}
+                excerpt={post.data.description}
+                gametype={post.data.gametype}
+                image={post.data.heroImage}
+                engine={post.data.engine}
+                award={post.data.award}
+                draft={post.data.draft}
+              />
+            ))}
+          </div>
+        ) : (
+          <div class="w-full md:w-[calc(50%-0.5rem)] border-2 border-white rounded-lg overflow-hidden">
+            <div class="flex items-center justify-start px-4 py-2 bg-white/95">
+              <div class="flex space-x-2">
+                <div class="w-3 h-3 rounded-full bg-black" />
+                <div class="w-3 h-3 rounded-full bg-black" />
+                <div class="w-3 h-3 rounded-full bg-black" />
+              </div>
+            </div>
+            <p class="p-6 text-xl font-medium tracking-wider">
+              <span class="text-white/70 mr-2">❯</span>
+              Coming soon
+            </p>
+          </div>
+        )}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* Window-style tabs sitting on the white line (see DESIGN.md > Tabs) */
+  .game-tab {
+    /* Phone: the 3 tabs share the width, count under the label */
+    flex: 1 1 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    margin-bottom: -2px; /* overlap the 2px line so the active tab merges with it */
+    padding: 0.625rem 0.5rem 0.375rem;
+    border: 2px solid #fff;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: #000;
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    transition:
+      background-color 150ms ease-in-out,
+      color 150ms ease-in-out;
+  }
+  .game-tab:hover,
+  .game-tab[aria-selected="true"] {
+    background: #fff;
+    color: #000;
+  }
+  .game-tab:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+  .game-tab-count {
+    opacity: 0.8;
+  }
+  @media (min-width: 640px) {
+    .game-tab {
+      flex: 0 0 auto;
+      flex-direction: row;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem 0.5rem;
+      font-size: 1.125rem;
+    }
+  }
+</style>
+
+<script>
+  function initGameTabs() {
+    document.querySelectorAll<HTMLElement>("[data-game-tabs]").forEach((root) => {
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+      const select = (id: string, { focus = false, updateHash = false } = {}) => {
+        const target = tabs.find((tab) => tab.dataset.tab === id);
+        if (!target) return false;
+        for (const tab of tabs) {
+          const active = tab === target;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+          if (panel) panel.hidden = !active;
+        }
+        if (focus) target.focus();
+        // Shareable link to the tab, without jumping or adding a history entry
+        if (updateHash) history.replaceState(history.state, "", `#${id}`);
+        return true;
+      };
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () =>
+          select(tab.dataset.tab ?? "", { updateHash: true }),
+        );
+        // Keyboard: arrows / Home / End move between tabs
+        tab.addEventListener("keydown", (event) => {
+          let next = -1;
+          if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
+          if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = tabs.length - 1;
+          if (next < 0) return;
+          event.preventDefault();
+          select(tabs[next].dataset.tab ?? "", { focus: true, updateHash: true });
+        });
+      });
+
+      // Link like /#jams or /games#prototypes: open that tab and show the list
+      if (select(location.hash.slice(1))) {
+        root.closest("section")?.scrollIntoView();
+      }
+    });
+  }
+
+  // Runs on first load and after every page change (view transitions)
+  document.addEventListener("astro:page-load", initGameTabs);
+</script>

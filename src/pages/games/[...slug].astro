@@ -1,21 +1,31 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { getGames } from "@/utils/games";
 import BlogPost from "@/layouts/BlogPost.astro";
 import { render } from "astro:content";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("games");
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: post,
-  }));
+  const posts = await getGames();
+  return posts.map((post) => {
+    // "Next project" stays in the same tab (Games, Game Jams or Prototypes)
+    const sameTab = posts.filter((p) => p.data.category === post.data.category);
+    const i = sameTab.indexOf(post);
+    const next = sameTab.length > 1 ? sameTab[(i + 1) % sameTab.length] : undefined;
+    return {
+      params: { slug: post.id },
+      props: { post, next: next && { slug: next.id, title: next.data.title } },
+    };
+  });
 }
-type Props = CollectionEntry<"games">;
+type Props = {
+  post: CollectionEntry<"games">;
+  next?: { slug: string; title: string };
+};
 
-const post = Astro.props;
+const { post, next } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} next={next}>
   <Content />
 </BlogPost>

@@ -1,9 +1,9 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
+import { getGames } from "@/utils/games";
 import { SITE_TITLE, SITE_DESCRIPTION } from "@/consts";
 
 export async function GET(context) {
-  const posts = await getCollection("games");
+  const posts = await getGames();
   return rss({
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,

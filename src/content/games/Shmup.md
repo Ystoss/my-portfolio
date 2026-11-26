@@ -33,7 +33,7 @@ Through this project, I learned and worked on:
 
 
 
-<h3> I was heavily focused on game feel while developing this project: </h3>
+<h2> I was heavily focused on game feel while developing this project: </h2>
 
 Forgiveness mechanics: the player hitbox is smaller than its visual, but its hitbox for dealing damage to enemies while dashing is larger. This setup allows the player to make precise moves while still feeling challenged, without the game explicitly assisting or overpunishing them.
 

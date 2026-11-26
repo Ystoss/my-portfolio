@@ -1,4 +1,7 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
+
 type Props = {
   title: string;
   gametype: string;
@@ -6,13 +9,22 @@ type Props = {
   excerpt: string;
   image: string;
   engine : string;
+  award?: string;
+  draft?: boolean;
 };
 
-const { title, gametype, slug, excerpt, image, engine } = Astro.props;
+const { title, gametype, slug, excerpt, image, engine, award, draft } = Astro.props;
+
+// Cards use a light thumbnail (public/thumbs/<image name>.webp, ~720px wide)
+// when it exists, otherwise the original image. The originals stay in public/
+// for the social preview of each game page.
+const thumb = image ? `/thumbs/${path.parse(image).name}.webp` : "";
+const cardImage =
+  thumb && fs.existsSync(path.join(process.cwd(), "public", thumb)) ? thumb : image;
 ---
 
 <div
-  class="w-full mx-auto bg-gradient-to-br relative from-white/[0.001] to-white/[0.01] border-2 border-white rounded-lg overflow-hidden"
+  class="game-card w-full mx-auto bg-gradient-to-br relative from-white/[0.001] to-white/[0.01] border-2 border-white rounded-lg overflow-hidden"
 >
   <div class="flex items-center justify-start px-4 py-2 bg-white/95">
     <div class="flex space-x-2">
@@ -23,7 +35,11 @@ const { title, gametype, slug, excerpt, image, engine } = Astro.props;
   </div>
 
   <a href={`/games/${slug}`} class="block group">
-    <div class="flex flex-col md:flex-row p-6 gap-6 tracking-wider">
+    <!--
+      Layout follows the width of the card itself (container query below):
+      narrow card = text, then image underneath (16:9); wide card = image on the right.
+    -->
+    <div class="card-body flex flex-col p-6 gap-6 tracking-wider">
 
       <!-- TEXT -->
       <div class="flex-1 relative">
@@ -33,8 +49,15 @@ const { title, gametype, slug, excerpt, image, engine } = Astro.props;
         </h2>
 
         <p class="text-white font-medium tracking-widest text-sm mb-4">
-          [{gametype}] [{engine}]
+          [{gametype}] [{engine}]{draft && " [Draft]"}
         </p>
+
+        <!-- Game jams: award won, inverted like an active tab -->
+        {award && (
+          <p class="inline-block bg-white text-black px-2 pt-1 pb-0.5 text-sm font-medium tracking-widest mb-4">
+            Award: {award}
+          </p>
+        )}
 
         <p class="text-white/80 text-sm font-thin mb-6 line-clamp-2">
           {excerpt}
@@ -63,9 +86,11 @@ const { title, gametype, slug, excerpt, image, engine } = Astro.props;
 
       <!-- IMAGE -->
       {image && (
-        <div class="w-full md:w-56 md:h-40 flex-shrink-0 overflow-hidden rounded-md border border-white/20">
+        <div class="card-thumb w-full aspect-video flex-shrink-0 overflow-hidden rounded-md border border-white/20">
           <img
-            src={image}
+            src={cardImage}
+            loading="lazy"
+            decoding="async"
             alt={title}
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
@@ -76,3 +101,20 @@ const { title, gametype, slug, excerpt, image, engine } = Astro.props;
   </a>
 </div>
 
+<style>
+  /* The card is its own reference width (see DESIGN.md > Card) */
+  .game-card {
+    container-type: inline-size;
+  }
+  /* Card at least 544px wide: image on the right of the text */
+  @container (min-width: 34rem) {
+    .card-body {
+      flex-direction: row;
+    }
+    .card-thumb {
+      width: 14rem;
+      height: 10rem;
+      aspect-ratio: auto;
+    }
+  }
+</style>

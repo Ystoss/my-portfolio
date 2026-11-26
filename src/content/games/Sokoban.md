@@ -10,7 +10,7 @@ heroVideo: "C4gK01bcz6bMvVGCHbzKmmqC9L9wVspz8mWrVN2TmB00Y"
 
 This was my first group project. The goal was to make a classic Sokoban game, which is a puzzle game where the player has to push boxes around to help them reach their targets, with a special feature. We chose to add wind currents that can push both the player and lighter boxes but can be blocked by heavier boxes. Through this project, I learned how to use Git.
 
-<h3>My main tasks were:</h3>
+<h2>My main tasks were:</h2>
 
 - Development of the special feature system and main gameplay system: I coded all the interactions between the player and boxes, as well as all interactions with the wind.
 
@@ -23,7 +23,7 @@ This was my first group project. The goal was to make a classic Sokoban game, wh
 - Implemented many player feedback and game feel effects.
 
 
-<h3>Game feel of the game:</h3>
+<h2>Game feel of the game:</h2>
 
 We wanted a dreamlike experience for the player that feels light and relaxing. I implemented several effects to achieve this:
 

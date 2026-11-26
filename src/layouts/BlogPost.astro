@@ -1,11 +1,31 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import FormattedDate from "@/components/Date.astro";
 import Layout from "@/layouts/Layout.astro";
 
-type Props = CollectionEntry<"games">["data"];
+type Props = CollectionEntry<"games">["data"] & {
+  next?: { slug: string; title: string };
+};
 
-const { title, gametype, updatedDate, heroImage, heroVideo, description } = Astro.props;
+const {
+  title,
+  gametype,
+  engine,
+  heroImage,
+  heroVideo,
+  description,
+  next,
+  category = "games",
+  jamName,
+  jamTheme,
+  teamSize,
+} = Astro.props;
+
+// Game jams: [Jam: …] [Theme: …] [Team: …] under the title
+const jamInfo = [
+  jamName && `[Jam: ${jamName}]`,
+  jamTheme && `[Theme: ${jamTheme}]`,
+  teamSize && `[Team: ${teamSize}]`,
+].filter(Boolean);
 ---
 
 <script>
@@ -13,58 +33,96 @@ const { title, gametype, updatedDate, heroImage, heroVideo, description } = Astr
 </script>
 
 <Layout title={`${title} | Jules Abran`} description={description} image={heroImage}>
-  <article class="pb-10 grid place-items-center grid-cols-1">
-    <!-- Hero Video -->
-    <div class="w-full grid place-items-center my-10 px-10 overflow-x-hidden">
-      {heroVideo && (
-        <div class="relative w-full max-w-5xl">
-          <mux-player
-            playback-id={heroVideo}
-            metadata-video-title="Walkthrough"
-            stream-type="on-demand"
-            autoplay="muted"
-            loop
-            muted
-            playsinline
-            controls
-            class="rounded-2xl w-full aspect-video"
-          />
-       </div>
-     )}
-    </div>
+  <!--
+    Centered column for title, text and bottom links. It gets wider on big
+    screens (less empty space on the sides) and the text grows with it, so
+    lines stay readable (~90 characters max).
+  -->
+  <article class="w-full max-w-3xl lg:max-w-5xl 2xl:max-w-6xl mx-auto px-4 lg:px-8 pt-10 pb-16">
+
+    <!-- Title first: the visitor knows which game this is before the video -->
+    <header class="mb-8">
+      <p class="text-white font-medium tracking-widest text-sm mb-3">
+        [{gametype}]{engine && ` [${engine}]`}
+      </p>
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">{title}</h1>
+      {category === "jams" && jamInfo.length > 0 && (
+        <p class="mt-3 text-white font-medium tracking-widest text-sm lg:text-base">
+          {jamInfo.join(" ")}
+        </p>
+      )}
+      {description && (
+        <p class="mt-4 text-base lg:text-lg 2xl:text-xl text-white/80">{description}</p>
+      )}
+    </header>
+
+    <!-- Hero Video: keeps its own width (narrower than the text), centered -->
+    {heroVideo && (
+      <div class="w-full max-w-[46rem] 2xl:max-w-[54rem] mx-auto mb-12">
+        <mux-player
+          playback-id={heroVideo}
+          metadata-video-title="Walkthrough"
+          stream-type="on-demand"
+          autoplay="muted"
+          loop
+          muted
+          playsinline
+          controls
+          class="rounded-2xl w-full aspect-video"
+        />
+      </div>
+    )}
 
     <!-- Content -->
     <div
-      class="prose !max-w-[90vw] overflow-x-hidden !break-words brightness-110 prose-img:scale-90 prose-img:rounded-2xl prose-invert prose-hr:border-white prose-hr:bg-white px-4 md:px-0 md:max-w-4xl"
+      class="game-text prose prose-invert max-w-none !break-words brightness-110 prose-img:scale-90 prose-img:rounded-2xl prose-hr:border-white prose-hr:bg-white prose-h2:text-[1.25em] prose-h2:mt-10 prose-h2:mb-4"
     >
-      <div>
-        <div>
-          <p class="text-white font-medium tracking-widest text-sm mb-4">
-            {gametype}
-          </p>
-        </div>
-        <h1>{title}</h1>
-        <hr />
-      </div>
-
-      <!-- Description avant le slot -->
-      <div>
-        {description && (
-          <p class="text-white text-lg md:text-base mb-6">
-            <h3>{description}</h3>
-          </p>
-        )}
-        <slot />
-      </div>
+      <slot />
     </div>
+
+    <!-- End of page: keep the visitor moving through the projects -->
+    <nav
+      class="mt-16 pt-8 border-t-2 border-white flex flex-col sm:flex-row gap-4 justify-between"
+      aria-label="Projects"
+    >
+      <a
+        href={`/games#${category}`}
+        class="border-2 border-white px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-white hover:text-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+      >
+        &larr; All games
+      </a>
+      {next && (
+        <a
+          href={`/games/${next.slug}`}
+          class="border-2 border-white bg-white text-black px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-black hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+        >
+          Next project: {next.title} &rarr;
+        </a>
+      )}
+    </nav>
   </article>
 </Layout>
 
 <style>
+  /* Text size follows the column width: 17px, then 19px (lg), then 21px (2xl) */
+  .game-text.prose {
+    font-size: 1.0625rem;
+  }
+  @media (min-width: 1024px) {
+    .game-text.prose {
+      font-size: 1.1875rem;
+    }
+  }
+  @media (min-width: 1536px) {
+    .game-text.prose {
+      font-size: 1.3125rem;
+    }
+  }
+
   mux-player {
     display: block;
     width: 100%;
-    max-height: 70vh; 
+    aspect-ratio: 16 / 9;
     border-radius: 1rem;
     overflow: hidden;
   }

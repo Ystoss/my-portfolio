@@ -75,3 +75,38 @@ img,
   -webkit-mask-image: linear-gradient(to bottom, black 95%, transparent);
   mask-image: linear-gradient(to bottom, black 95%, transparent);
 }
+
+/* Hero call-to-action buttons (Hero.astro): square, white border, colors
+   swap on hover like the navbar logo. Min height 48px for touch screens. */
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  min-width: 13rem; /* both buttons get the same width, side by side or stacked */
+  padding: 0.75rem 1.5rem 0.5rem; /* VCR sits low: a bit more space on top */
+  border: 2px solid #fff;
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+}
+.hero-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Anchor links (e.g. "See my games") stop below the fixed navbar */
+section[id] {
+  scroll-margin-top: 7rem;
+}
+@media (min-width: 768px) {
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

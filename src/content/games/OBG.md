@@ -4,6 +4,7 @@ description: "Simple platformer game with a twist: you have to choose the juicin
 gametype: "Serious Game / One Button Game"
 order: 5
 engine: "Godot C#"
+category: "prototypes"
 heroImage: "/OBGHero.png"
 heroVideo: "02WdOlqsuAsi2ZFvaPh5H82uegs96JDrMhIUoqd8F6JI"
 ---
@@ -12,7 +13,7 @@ I designed a mobile serious game aimed at teaching the fundamentals of game feel
 
 The gameplay loop is pretty simple: for each ability the character has, the game will pause and the player will have to choose between different variations of a visual juiciness effect. By letting the player actively choose between different visual feedback options, the game turns game feel into an explicit learning mechanic.
 
-<h3> During this game I focused on and learned: </h3>
+<h2> During this game I focused on and learned: </h2>
 
 - Camera movements and transitions
 
