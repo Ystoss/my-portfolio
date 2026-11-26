@@ -7,6 +7,13 @@ engine: "Godot C#"
 category: "prototypes"
 heroImage: "/OBGHero.png"
 heroVideo: "02WdOlqsuAsi2ZFvaPh5H82uegs96JDrMhIUoqd8F6JI"
+previewStart: 48
+teamSize: "Solo"
+duration: "3 weeks"
+# Game page sections (see content.config.ts). Empty = section not shown.
+features: []
+code: []
+skills: ["Game UI / UX"]
 ---
 
 I designed a mobile serious game aimed at teaching the fundamentals of game feel through direct player experimentation with one major constraint: the game uses only one button: the whole screen.

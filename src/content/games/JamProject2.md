@@ -1,21 +1,17 @@
 ---
-# TODO: fill this game jam project, then remove `draft: true` at the bottom.
-title: "Jam Project 2"
-description: "TODO: one-sentence description shown on the card"
-gametype: "TODO: genre"
+title: "Space Janitors"
+description: "Game jam project. Full project page coming soon."
+gametype: "Action"
 order: 2
-engine: "TODO: engine"
+engine: "Unity C#"
 category: "jams"
-# Shown on the card (homepage / Games page). Delete the line if no award.
-award: "TODO: award won"
-# Shown under the title on the game page
-jamName: "TODO: jam name"
-jamTheme: "TODO: theme"
-teamSize: "TODO: e.g. 4 people"
-# heroImage: "/YourImage.png"  (card thumbnail: add public/thumbs/YourImage.webp)
-# heroVideo: "Mux playback id"
-# Drafts only show in local dev (npm run dev), never on the live site
-draft: true
+# Shown on the card (accent badge)
+award: "Best Technical Challenge"
+# To add later: jamName, jamTheme, teamSize, duration, heroImage
+# (+ public/thumbs/<same name>.webp), heroVideo, features, code, skills
+features: []
+code: []
+skills: []
 ---
 
-TODO: write about the project.
+Full project page coming soon.

@@ -9,19 +9,21 @@ const resumeHref = `/${NAV_LINKS.find((link) => link.title === "Resume")?.href ?
 
 <!--
   The hero fills the first screen (minus the navbar height, which is the
-  top padding of <main>: pt-28 on mobile, pt-20 from md).
+  top padding of <main>: pt-16 on mobile, pt-20 from md).
   "min-h" instead of "h": if the content is taller than the screen,
   the section grows instead of overflowing onto the games list.
 -->
 <section
-  class="relative !z-[20] w-full min-h-[calc(100vh-7rem)] md:min-h-[calc(100vh-5rem)] grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4 items-center overflow-hidden"
+  class="relative !z-[20] w-full min-h-[calc(100vh-4rem)] md:min-h-[calc(100vh-5rem)] grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4 items-center overflow-x-clip"
   id="hero"
 >
   <!--
-    Binary background: positioned inside the hero (inset-0), so it always
-    has exactly the size of the hero section, whatever the screen size.
+    Binary background: sized on the hero section, whatever the screen size.
+    It goes 8.75rem below the hero, down to the top of the game tabs (behind
+    the "My Games" title, where it is almost fully faded), and fades out at
+    the bottom (.hero-bg).
   -->
-  <div class="hero-bg hero-bg-animate hidden md:block absolute inset-0" aria-hidden="true"></div>
+  <div class="hero-bg hero-bg-animate hidden md:block absolute inset-x-0 top-0 -bottom-[8.75rem]" aria-hidden="true"></div>
 
   <!-- Name + title: the main message of the page. -->
   <div class="relative z-10 grid place-items-center px-4 pt-8 md:pt-0 md:-mt-10">
@@ -36,12 +38,15 @@ const resumeHref = `/${NAV_LINKS.find((link) => link.title === "Resume")?.href ?
       <p class="mt-3 text-base sm:text-lg xl:text-xl opacity-80">
         Looking for an internship from February 1st to April 30th, 2027
       </p>
+      <p class="mt-1 text-base sm:text-lg xl:text-xl opacity-80">
+        Open to a work-study contract (2027–2029)
+      </p>
 
-      <!-- Main actions: same black/white, square style as the navbar logo and footer boxes -->
+      <!-- Main actions: square black/white buttons, cyan when targeted (see DESIGN.md) -->
       <div class="mt-8 flex flex-wrap justify-center gap-4">
         <a
           href="#mygames"
-          class="hero-btn group bg-white text-black hover:bg-black hover:text-white"
+          class="hero-btn group bg-white text-black hover:bg-accent hover:border-accent"
         >
           See my games
           <svg
@@ -58,7 +63,7 @@ const resumeHref = `/${NAV_LINKS.find((link) => link.title === "Resume")?.href ?
           href={resumeHref}
           target="_blank"
           rel="noopener"
-          class="hero-btn group bg-black text-white hover:bg-white hover:text-black"
+          class="hero-btn group bg-black text-white hover:bg-accent hover:border-accent hover:text-black"
         >
           Resume
           <svg

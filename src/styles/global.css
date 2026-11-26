@@ -4,6 +4,35 @@
   font-style: normal;
   font-display: swap;
 }
+/* Long texts (About Me, card excerpts, game pages). Self-hosted, SIL OFL
+   license: public/fonts/JetBrainsMono-OFL.txt */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Design tokens (see DESIGN.md). Same value as `accent` in tailwind.config.mjs */
+:root {
+  --accent: #00e5ff;
+}
+
 body {
   font-family: "VCR", monospace !important;
 }
@@ -15,13 +44,38 @@ code {
 }
 
 ::selection {
-  background: #fff;
+  background: var(--accent);
   color: #000;
 }
 
 ::-moz-selection {
-  background: #fff;
+  background: var(--accent);
   color: #000;
+}
+
+/*
+  Pixel mouse cursor (public/cursors, drawn at 2x and 4x): arrow by default,
+  hand on everything clickable. The browser cursor is the fallback.
+  Long texts and form fields keep the text cursor.
+*/
+html {
+  cursor: url("/cursors/arrow.png") 0 0, auto;
+  cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 0 0, auto;
+}
+:where(.font-reading, .prose, input, textarea, [contenteditable]) {
+  cursor: text;
+}
+/* :is() so it wins over Tailwind's "button { cursor: pointer }" */
+:is(a[href], button:not(:disabled), [role="tab"], summary, label[for], select),
+:is(a[href], button:not(:disabled), [role="tab"], summary, label[for], select) * {
+  cursor: url("/cursors/hand.png") 9 1, pointer;
+  cursor: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 9 1, pointer;
+}
+
+/* Keyboard focus, everywhere: cyan outline (what the cursor targets) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 /* Scrollbar - Chrome, Edge, Safari */
@@ -71,9 +125,18 @@ img,
   font-size: 3rem;
   user-select: none;
   pointer-events: none;
-  /* Short fade at the very bottom instead of a hard cut */
-  -webkit-mask-image: linear-gradient(to bottom, black 95%, transparent);
-  mask-image: linear-gradient(to bottom, black 95%, transparent);
+  /* Fades out at the bottom: 18rem, or 30% of the height on short screens */
+  --hero-bg-fade: min(18rem, 30%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--hero-bg-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--hero-bg-fade)),
+    transparent 100%
+  );
 }
 
 /* Hero call-to-action buttons (Hero.astro): square, white border, colors
@@ -89,16 +152,51 @@ img,
   font-size: 1.125rem;
   line-height: 1;
   letter-spacing: 0.05em;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+  transition:
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out,
+    color 150ms ease-in-out,
+    transform 80ms ease-out;
 }
-.hero-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
+
+/* Square box buttons (footer, game page links): colors swap like .hero-btn */
+.btn-press {
+  transition:
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out,
+    color 150ms ease-in-out,
+    transform 80ms ease-out;
+}
+
+/* Game feel: buttons sink by 2px when clicked */
+.hero-btn:active,
+.btn-press:active {
+  transform: translate(2px, 2px);
+}
+
+/* Blinking ❯ cursor (game menu selection) */
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Visitors who reduce motion: no blinking, no movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .hero-btn:active,
+  .btn-press:active {
+    transform: none;
+  }
 }
 
 /* Anchor links (e.g. "See my games") stop below the fixed navbar */
 section[id] {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 4.5rem;
 }
 @media (min-width: 768px) {
   section[id] {

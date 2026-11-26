@@ -3,7 +3,7 @@ export const SITE_DESCRIPTION =
   `Jules Abran's Gameplay Programmer portfolio`.trim();
 
 export const KNOWN_TECH =
-  `Unity, Unreal Engine, Godot, C#, Blender, Git, Perforce, Game UX, Game Feel, Juiciness, Gameplay Systems, Physics-based Gameplay, Game Design, Level Design`.split(
+  `Unity, Unreal Engine, Godot, C#, Playtesting & Iteration, QA Testing, Git, Perforce, Game UI / UX, Game Feel, Juiciness, Gameplay Systems, Custom Physics & Collisions, Game Design, Level Design`.split(
     ",",
   );
 export const ABOUT_ME =
@@ -17,7 +17,7 @@ export const NAV_LINKS: Array<{ title: string; href?: string }> = [
     title: "Games",
   },
   {
-    title: "Linkedin",
+    title: "LinkedIn",
     href: "//www.linkedin.com/in/jules-abran-638689328/",
   },
   {

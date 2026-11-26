@@ -11,9 +11,22 @@ type Props = {
   engine : string;
   award?: string;
   draft?: boolean;
+  heroVideo?: string;
+  previewStart?: number;
 };
 
-const { title, gametype, slug, excerpt, image, engine, award, draft } = Astro.props;
+const {
+  title,
+  gametype,
+  slug,
+  excerpt,
+  image,
+  engine,
+  award,
+  draft,
+  heroVideo,
+  previewStart = 0,
+} = Astro.props;
 
 // Cards use a light thumbnail (public/thumbs/<image name>.webp, ~720px wide)
 // when it exists, otherwise the original image. The originals stay in public/
@@ -21,16 +34,21 @@ const { title, gametype, slug, excerpt, image, engine, award, draft } = Astro.pr
 const thumb = image ? `/thumbs/${path.parse(image).name}.webp` : "";
 const cardImage =
   thumb && fs.existsSync(path.join(process.cwd(), "public", thumb)) ? thumb : image;
+
+// 4-second animated preview of the game (Mux), shown on hover on desktop.
+// `previewStart` (seconds) is set in the game's Markdown file.
+const preview = heroVideo
+  ? `https://image.mux.com/${heroVideo}/animated.webp?start=${previewStart}&end=${previewStart + 4}&height=270&fps=15`
+  : undefined;
 ---
 
-<div
-  class="game-card w-full mx-auto bg-gradient-to-br relative from-white/[0.001] to-white/[0.01] border-2 border-white rounded-lg overflow-hidden"
->
+<div class="game-card w-full mx-auto relative bg-black border-2 border-white overflow-hidden">
+  <!-- Window title bar: three square "pixels" -->
   <div class="flex items-center justify-start px-4 py-2 bg-white/95">
     <div class="flex space-x-2">
-      <div class="w-3 h-3 rounded-full bg-black"></div>
-      <div class="w-3 h-3 rounded-full bg-black"></div>
-      <div class="w-3 h-3 rounded-full bg-black"></div>
+      <div class="w-2.5 h-2.5 bg-black"></div>
+      <div class="w-2.5 h-2.5 bg-black"></div>
+      <div class="w-2.5 h-2.5 bg-black"></div>
     </div>
   </div>
 
@@ -44,22 +62,22 @@ const cardImage =
       <!-- TEXT -->
       <div class="flex-1 relative">
         <h2 class="text-xl font-medium text-white mb-2">
-          <span class="ba text-white/70 mr-2">❯</span>
+          <span class="card-cursor text-white/70 mr-2" aria-hidden="true">❯</span>
           {title}
         </h2>
 
         <p class="text-white font-medium tracking-widest text-sm mb-4">
-          [{gametype}] [{engine}]{draft && " [Draft]"}
+          [{gametype}] <span class="whitespace-nowrap">[{engine}]</span>{draft && " [Draft]"}
         </p>
 
-        <!-- Game jams: award won, inverted like an active tab -->
+        <!-- Game jams: award won, accent badge -->
         {award && (
-          <p class="inline-block bg-white text-black px-2 pt-1 pb-0.5 text-sm font-medium tracking-widest mb-4">
+          <p class="inline-block bg-accent text-black px-2 pt-1 pb-0.5 text-sm font-medium tracking-widest mb-4">
             Award: {award}
           </p>
         )}
 
-        <p class="text-white/80 text-sm font-thin mb-6 line-clamp-2">
+        <p class="card-excerpt font-reading text-white/80 text-sm leading-relaxed mb-6 line-clamp-2">
           {excerpt}
         </p>
 
@@ -86,13 +104,14 @@ const cardImage =
 
       <!-- IMAGE -->
       {image && (
-        <div class="card-thumb w-full aspect-video flex-shrink-0 overflow-hidden rounded-md border border-white/20">
+        <div class="card-thumb w-full aspect-video flex-shrink-0 overflow-hidden border border-white/20 bg-black">
           <img
             src={cardImage}
+            data-preview={preview}
             loading="lazy"
             decoding="async"
             alt={title}
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            class="w-full h-full object-cover"
           />
         </div>
       )}
@@ -105,6 +124,36 @@ const cardImage =
   /* The card is its own reference width (see DESIGN.md > Card) */
   .game-card {
     container-type: inline-size;
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  /* Targeted card (mouse or keyboard): lifts with a cyan pixel shadow,
+     and the ❯ cursor turns cyan and blinks, like a game menu */
+  .game-card:hover,
+  .game-card:focus-within {
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 0 var(--accent);
+  }
+  .game-card:hover .card-cursor,
+  .game-card:focus-within .card-cursor {
+    color: var(--accent);
+    animation: cursor-blink 1s steps(1, end) infinite;
+  }
+  /* Keyboard focus: outline around the whole card instead of the inner link */
+  .game-card a:focus-visible {
+    outline: none;
+  }
+  .game-card:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game-card:hover,
+    .game-card:focus-within {
+      transform: none;
+    }
   }
   /* Card at least 544px wide: image on the right of the text */
   @container (min-width: 34rem) {
@@ -118,3 +167,105 @@ const cardImage =
     }
   }
 </style>
+
+<script>
+  // Animated preview on hover (see DESIGN.md > Card). Desktop only: nothing
+  // happens on touch screens or for visitors who reduce motion. The preview is
+  // only downloaded the first time the card is hovered.
+  function initCardPreviews() {
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canHover || reduceMotion) return;
+
+    document.querySelectorAll<HTMLImageElement>("img[data-preview]").forEach((img) => {
+      const card = img.closest<HTMLElement>(".game-card");
+      const previewSrc = img.dataset.preview;
+      const stillSrc = img.getAttribute("src");
+      if (!card || !previewSrc || !stillSrc) return;
+
+      let loader: HTMLImageElement | undefined;
+      let hovering = false;
+
+      const swap = () => {
+        if (!hovering || !loader) return;
+        // Portrait videos (phone games) are shown whole, with black sides
+        img.style.objectFit = loader.naturalHeight > loader.naturalWidth ? "contain" : "";
+        img.src = previewSrc;
+      };
+
+      card.addEventListener("pointerenter", () => {
+        hovering = true;
+        if (!loader) {
+          loader = new Image();
+          loader.src = previewSrc;
+        }
+        if (loader.complete && loader.naturalWidth) swap();
+        else loader.addEventListener("load", swap, { once: true });
+      });
+
+      card.addEventListener("pointerleave", () => {
+        hovering = false;
+        img.src = stillSrc;
+        img.style.objectFit = "";
+      });
+    });
+  }
+
+  // Card descriptions: 2 lines, or 3 lines for ALL cards as soon as one of
+  // them needs more than 2 at the current width. Never more than 3.
+  let excerptObserver: ResizeObserver | undefined;
+
+  function fitExcerpts() {
+    const excerpts = [...document.querySelectorAll<HTMLElement>(".card-excerpt")];
+    // Hidden tabs have no width: measure every text at the width of a visible one
+    const visible = excerpts.find((el) => el.getBoundingClientRect().width > 0);
+    if (!visible) return;
+    const style = getComputedStyle(visible);
+    const lineHeight = parseFloat(style.lineHeight);
+    const probe = document.createElement("div");
+    Object.assign(probe.style, {
+      position: "absolute",
+      visibility: "hidden",
+      left: "-9999px",
+      width: `${visible.getBoundingClientRect().width}px`,
+      font: style.font,
+      letterSpacing: style.letterSpacing,
+      wordSpacing: style.wordSpacing,
+      lineHeight: style.lineHeight,
+    });
+    document.body.appendChild(probe);
+    let needed = 0;
+    for (const el of excerpts) {
+      probe.textContent = el.textContent;
+      needed = Math.max(needed, Math.round(probe.getBoundingClientRect().height / lineHeight));
+    }
+    probe.remove();
+    const lines = needed > 2 ? "3" : "2";
+    excerpts.forEach((el) => (el.style.webkitLineClamp = lines));
+  }
+
+  function initExcerpts() {
+    excerptObserver?.disconnect();
+    // The tabs block keeps its width whichever tab is open
+    const container =
+      document.querySelector<HTMLElement>("[data-game-tabs]") ??
+      document.querySelector<HTMLElement>(".game-card")?.parentElement;
+    if (!container) return;
+    fitExcerpts();
+    document.fonts.ready.then(fitExcerpts);
+    // Recount when the width changes (window resize, rotation...)
+    let lastWidth = 0;
+    excerptObserver = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      if (width === lastWidth) return;
+      lastWidth = width;
+      fitExcerpts();
+    });
+    excerptObserver.observe(container);
+  }
+
+  // Runs on first load and after every page change (view transitions)
+  document.addEventListener("astro:page-load", initCardPreviews);
+  document.addEventListener("astro:page-load", initExcerpts);
+  document.addEventListener("astro:before-swap", () => excerptObserver?.disconnect());
+</script>

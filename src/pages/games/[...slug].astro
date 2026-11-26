@@ -1,16 +1,23 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getGames } from "@/utils/games";
+import { CATEGORIES, getGames } from "@/utils/games";
 import BlogPost from "@/layouts/BlogPost.astro";
 import { render } from "astro:content";
 
 export async function getStaticPaths() {
   const posts = await getGames();
+  // Tab order first (Games, Game Jams, Prototypes), then `order` inside a tab
+  const tab = (p: (typeof posts)[number]) =>
+    CATEGORIES.findIndex((c) => c.id === p.data.category);
+  const ordered = [...posts].sort(
+    (a, b) => tab(a) - tab(b) || (a.data.order || 0) - (b.data.order || 0),
+  );
   return posts.map((post) => {
-    // "Next project" stays in the same tab (Games, Game Jams or Prototypes)
-    const sameTab = posts.filter((p) => p.data.category === post.data.category);
-    const i = sameTab.indexOf(post);
-    const next = sameTab.length > 1 ? sameTab[(i + 1) % sameTab.length] : undefined;
+    // "Next project" follows the tabs in order: the last game leads to the
+    // first game jam, the last jam to the first prototype, and the last
+    // prototype back to the first game. An empty tab is skipped.
+    const i = ordered.indexOf(post);
+    const next = ordered.length > 1 ? ordered[(i + 1) % ordered.length] : undefined;
     return {
       params: { slug: post.id },
       props: { post, next: next && { slug: next.id, title: next.data.title } },

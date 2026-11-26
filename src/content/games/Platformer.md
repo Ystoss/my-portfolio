@@ -6,6 +6,25 @@ order: 0
 engine: "Unity C#"
 heroImage: "/PlatformerHero.png"
 heroVideo: "6mcAGqUqeiI176R1cFBhSismZp7ySEneoMlPUL2ZHfo"
+previewStart: 400
+teamSize: "12 people"
+duration: "2 months"
+# Game page sections (see content.config.ts). Empty = section not shown.
+features:
+  - title: "Implemented an interactive scale and designed the level around it"
+    text: "I fully implemented the interactive scale system, from integrating the game artist's asset to programming it and using it in the level. The goal was to design a section that combines puzzle-solving and platforming through our special feature: swapping between puppets."
+    start: 171 # 2:51
+    end: 207 # 3:27
+  - title: "Custom physics & collisions"
+    text: "Every platform type runs on my custom physics and collision system: normal, one-way, moving and breaking platforms, plus trampolines."
+    start: 352 # 5:52
+    end: 370 # 6:10
+  - title: "Interactive piano"
+    text: "I implemented this interactive piano in collaboration with a music and sound design student and a game art student."
+    start: 248 # 4:08
+    end: 257 # 4:17
+code: []
+skills: ["Custom Physics & Collisions", "Game Feel", "Level Design", "Git"]
 ---
 
 This platformer project was made over the course of 2 months with a team of 12 people: 3 gameplay programmers, 7 game artists and 2 sound designers.

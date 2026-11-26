@@ -1,0 +1,47 @@
+---
+import Layout from "@/layouts/Layout.astro";
+---
+
+<!--
+  Page not found, in the style of the site: a game "GAME OVER / Continue?"
+  screen. Vercel serves it for every unknown address.
+-->
+<Layout title="Game Over | Jules Abran" description="This page does not exist.">
+  <section
+    class="min-h-[calc(100vh-4rem)] md:min-h-[calc(100vh-5rem)] grid place-items-center px-4 py-10 text-center"
+  >
+    <div>
+      <p class="text-base sm:text-lg opacity-80 tracking-widest">ERROR 404</p>
+      <h1 class="game-over mt-4 font-bold leading-none">
+        GAME OVER
+      </h1>
+      <p class="mt-6 font-reading text-white/80">
+        This page doesn't exist, or it has been moved.
+      </p>
+      <p class="continue mt-10">Continue?</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-4">
+        <a href="/" class="hero-btn bg-white text-black hover:bg-accent hover:border-accent">
+          <span class="continue-cursor mr-2" aria-hidden="true">❯</span>
+          Yes
+          <span class="sr-only">, back to the homepage</span>
+        </a>
+        <a href="/games/" class="hero-btn bg-black text-white hover:bg-accent hover:border-accent hover:text-black">
+          See my games
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .game-over {
+    font-size: clamp(2.75rem, 12vw, 6rem);
+  }
+  .continue {
+    font-size: 1.5rem;
+  }
+  /* Blinking ❯ like a game menu (stops for visitors who reduce motion) */
+  .continue-cursor {
+    animation: cursor-blink 1s steps(1, end) infinite;
+  }
+</style>

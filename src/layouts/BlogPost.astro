@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Code } from "astro:components";
 import Layout from "@/layouts/Layout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
 
 type Props = CollectionEntry<"games">["data"] & {
   next?: { slug: string; title: string };
@@ -12,12 +14,18 @@ const {
   engine,
   heroImage,
   heroVideo,
+  heroVideoFile,
   description,
   next,
   category = "games",
   jamName,
   jamTheme,
   teamSize,
+  role,
+  duration,
+  features = [],
+  code = [],
+  skills = [],
 } = Astro.props;
 
 // Game jams: [Jam: …] [Theme: …] [Team: …] under the title
@@ -26,10 +34,91 @@ const jamInfo = [
   jamTheme && `[Theme: ${jamTheme}]`,
   teamSize && `[Team: ${teamSize}]`,
 ].filter(Boolean);
+
+// Project info window ("stats screen"): only the fields that are filled in
+const stats = [
+  { label: "Role", value: role },
+  { label: "Team", value: teamSize },
+  { label: "Duration", value: duration },
+  { label: "Engine", value: engine },
+].filter((stat) => stat.value);
+
+// Skills involved: engine and language first ("Unity C#" -> Unity, C#), then the skills
+const skillKeys = [...(engine ? engine.split(" ") : []), ...skills];
+
+// Numbered sections (01, 02…): an empty section is not shown and the
+// numbers follow the sections that are actually on the page
+const sections = [
+  { id: "project", label: "The project", show: true },
+  { id: "features", label: "Features", show: features.length > 0 },
+  { id: "code", label: "Code", show: code.length > 0 },
+  { id: "skills", label: "Skills involved", show: skillKeys.length > 0 },
+]
+  .filter((section) => section.show)
+  .map((section, i) => ({ ...section, num: String(i + 1).padStart(2, "0") }));
+const section = (id: string) => sections.find((s) => s.id === id);
+
+// Animated clip of a feature: a passage of the Mux video (max 10s)
+const clipUrl = (video: string, start: number, end?: number) =>
+  `https://image.mux.com/${video}/animated.webp?start=${start}&end=${Math.min(end ?? start + 6, start + 10)}&width=640&fps=15`;
+const stillUrl = (video: string, start: number) =>
+  `https://image.mux.com/${video}/thumbnail.webp?time=${start}&width=640`;
+// Passages longer than 10s: a real video player limited to start -> end
+// (Mux instant clipping: same video, nothing more stored on Mux)
+const isLong = (f: { start: number; end?: number }) => (f.end ?? f.start) - f.start > 10;
+const clipParams = (f: { start: number; end?: number }) =>
+  `asset_start_time=${f.start}&asset_end_time=${f.end}`;
+const timecode = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 ---
 
 <script>
   import '@mux/mux-player';
+
+  // Long feature clips play muted in a loop; visitors who reduce motion
+  // get them paused (they can still press play)
+  function initClipPlayers() {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll<HTMLElement>("mux-player[data-clip]").forEach((player) => {
+      player.removeAttribute("autoplay");
+    });
+    // Clips stored as video files in public/
+    document.querySelectorAll<HTMLVideoElement>("video[data-clip]").forEach((video) => {
+      video.removeAttribute("autoplay");
+      video.pause();
+      video.controls = true;
+    });
+  }
+  document.addEventListener("astro:page-load", initClipPlayers);
+
+  // Image viewer (images of the Code section)
+  function initImageViewer() {
+    const viewer = document.getElementById("image-viewer") as HTMLDialogElement | null;
+    if (!viewer) return;
+    const img = viewer.querySelector<HTMLImageElement>(".viewer-img")!;
+    const title = viewer.querySelector<HTMLElement>("#image-viewer-title")!;
+    const close = () => viewer.close();
+
+    document.querySelectorAll<HTMLAnchorElement>("a[data-viewer]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const thumb = link.querySelector("img");
+        img.src = link.href;
+        img.alt = thumb?.alt ?? "";
+        title.textContent = link.dataset.title ?? "";
+        document.documentElement.classList.add("viewer-open");
+        viewer.showModal();
+      });
+    });
+    viewer.querySelector("[data-viewer-close]")?.addEventListener("click", close);
+    // A click on the dark background (outside the window) closes it too
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) close();
+    });
+    viewer.addEventListener("close", () => {
+      document.documentElement.classList.remove("viewer-open");
+    });
+  }
+  document.addEventListener("astro:page-load", initImageViewer);
 </script>
 
 <Layout title={`${title} | Jules Abran`} description={description} image={heroImage}>
@@ -52,7 +141,7 @@ const jamInfo = [
         </p>
       )}
       {description && (
-        <p class="mt-4 text-base lg:text-lg 2xl:text-xl text-white/80">{description}</p>
+        <p class="mt-4 font-reading text-base lg:text-lg 2xl:text-xl text-white/80">{description}</p>
       )}
     </header>
 
@@ -68,17 +157,173 @@ const jamInfo = [
           muted
           playsinline
           controls
-          class="rounded-2xl w-full aspect-video"
+          class="w-full aspect-video"
         />
       </div>
     )}
 
-    <!-- Content -->
-    <div
-      class="game-text prose prose-invert max-w-none !break-words brightness-110 prose-img:scale-90 prose-img:rounded-2xl prose-hr:border-white prose-hr:bg-white prose-h2:text-[1.25em] prose-h2:mt-10 prose-h2:mb-4"
-    >
-      <slot />
-    </div>
+    <!-- Hero Video from a file in public/ (no Mux) -->
+    {!heroVideo && heroVideoFile && (
+      <div class="w-full max-w-[46rem] 2xl:max-w-[54rem] mx-auto mb-12">
+        <video
+          src={heroVideoFile}
+          autoplay
+          loop
+          muted
+          playsinline
+          controls
+          preload="metadata"
+          class="w-full aspect-video bg-black"
+        />
+      </div>
+    )}
+
+    <!-- Project info: a window like the game cards, read like a stats screen -->
+    {stats.length > 0 && (
+      <div class="win project-info">
+        <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>PROJECT INFO</span></div>
+        <dl class="stats">
+          {stats.map((stat) => (
+            <div class="stat">
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+
+    <!-- 01: the text of the game, unchanged. Its lists are shown as quest logs -->
+    <section class="game-section">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">{section("project")?.num}</span>
+        <h2>{`<${section("project")?.label} />`}</h2>
+        <span class="section-line" aria-hidden="true"></span>
+      </div>
+      <div
+        class="game-text prose prose-invert max-w-none !break-words brightness-110 prose-img:scale-90 prose-img:rounded-none prose-hr:border-white prose-hr:bg-white prose-h2:text-[1.25em] prose-h2:mt-10 prose-h2:mb-4"
+      >
+        <slot />
+      </div>
+    </section>
+
+    <!-- Features: one animated clip per feature, alternating right / left -->
+    {features.length > 0 && (heroVideo || features.every((f) => f.file)) && (
+      <section class="game-section">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">{section("features")?.num}</span>
+          <h2>{`<${section("features")?.label} />`}</h2>
+          <span class="section-line" aria-hidden="true"></span>
+        </div>
+        {features.map((feature, i) => (
+          <div class:list={["feature", { "feature--left": i % 2 === 1 }]}>
+            <div class="feature-text">
+              <h3><span class="cyan" aria-hidden="true">❯</span> {feature.title}</h3>
+              {feature.text && <p class="font-reading">{feature.text}</p>}
+            </div>
+            <figure class="win clip">
+              {feature.file ? (
+                <video
+                  class="clip-player bg-black"
+                  src={feature.file}
+                  data-clip
+                  aria-label={feature.title}
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                />
+              ) : isLong(feature) ? (
+                <mux-player
+                  class="clip-player"
+                  playback-id={feature.video ?? heroVideo}
+                  extra-source-params={clipParams(feature)}
+                  storyboard-src={`https://image.mux.com/${feature.video ?? heroVideo}/storyboard.vtt?format=webp&${clipParams(feature)}`}
+                  poster={stillUrl(feature.video ?? heroVideo, feature.start)}
+                  data-clip
+                  metadata-video-title={feature.title}
+                  stream-type="on-demand"
+                  max-resolution="720p"
+                  loading="viewport"
+                  autoplay="muted"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                />
+              ) : (
+                <div class="clip-frame">
+                  <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcset={stillUrl(feature.video ?? heroVideo, feature.start)} />
+                    <img
+                      src={clipUrl(feature.video ?? heroVideo, feature.start, feature.end)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style={feature.zoom ? `transform: scale(${feature.zoom}); transform-origin: ${feature.focus ?? "50% 50%"}` : undefined}
+                    />
+                  </picture>
+                </div>
+              )}
+              <figcaption>
+                <span><span class="cyan" aria-hidden="true">▶</span> {feature.label ?? "In-game footage"}</span>
+                {!feature.file && (
+                  <span class="whitespace-nowrap">{timecode(feature.start)}{feature.end && ` – ${timecode(feature.end)}`}</span>
+                )}
+              </figcaption>
+            </figure>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <!-- Code: terminal windows, one under the other -->
+    {code.length > 0 && (
+      <section class="game-section">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">{section("code")?.num}</span>
+          <h2>{`<${section("code")?.label} />`}</h2>
+          <span class="section-line" aria-hidden="true"></span>
+        </div>
+        {code.map((snippet) => (
+          <div
+            class:list={["win code-win", { "code-win--image": snippet.image }]}
+            style={snippet.image && snippet.width ? `--image-width: ${snippet.width}` : undefined}
+          >
+            <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>{snippet.file}</span></div>
+            {snippet.image ? (
+              <a
+                href={snippet.image}
+                target="_blank"
+                class="code-image"
+                data-viewer
+                data-title={snippet.file}
+                aria-label={`${snippet.file} (enlarge)`}
+              >
+                <img src={snippet.image} alt={snippet.alt ?? snippet.file} loading="lazy" decoding="async" />
+              </a>
+            ) : (
+              snippet.code && <Code code={snippet.code} lang={snippet.lang as any} theme="github-dark-high-contrast" />
+            )}
+          </div>
+        ))}
+      </section>
+    )}
+
+    <!-- Skills involved: keyboard keys, like the Hard Skills of the homepage -->
+    {skillKeys.length > 0 && (
+      <section class="game-section">
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">{section("skills")?.num}</span>
+          <h2>{`<${section("skills")?.label} />`}</h2>
+          <span class="section-line" aria-hidden="true"></span>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          {skillKeys.map((skill) => <Breadcrumb title={skill} small />)}
+        </div>
+      </section>
+    )}
 
     <!-- End of page: keep the visitor moving through the projects -->
     <nav
@@ -87,26 +332,49 @@ const jamInfo = [
     >
       <a
         href={`/games#${category}`}
-        class="border-2 border-white px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-white hover:text-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+        class="btn-press border-2 border-white px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-accent hover:border-accent hover:text-black"
       >
         &larr; All games
       </a>
       {next && (
         <a
           href={`/games/${next.slug}`}
-          class="border-2 border-white bg-white text-black px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-black hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
+          class="btn-press border-2 border-white bg-white text-black px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center hover:bg-accent hover:border-accent"
         >
           Next project: {next.title} &rarr;
         </a>
       )}
     </nav>
   </article>
+
+  <!-- Image viewer: the image enlarged in a window, on the page (Esc, the
+       cross or a click outside closes it) -->
+  <dialog id="image-viewer" class="viewer" aria-labelledby="image-viewer-title">
+    <div class="win viewer-win">
+      <div class="win-bar viewer-bar">
+        <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+        <span id="image-viewer-title"></span>
+        <button type="button" class="viewer-close" aria-label="Close" data-viewer-close>
+          <svg viewBox="0 0 7 7" width="14" height="14" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </div>
+      <img class="viewer-img" src="" alt="" />
+    </div>
+  </dialog>
 </Layout>
 
 <style>
   /* Text size follows the column width: 17px, then 19px (lg), then 21px (2xl) */
   .game-text.prose {
+    font-family: "JetBrains Mono", monospace;
     font-size: 1.0625rem;
+  }
+  /* Headings inside the text stay in the VCR display font */
+  .game-text :global(h2),
+  .game-text :global(h3) {
+    font-family: "VCR", monospace;
   }
   @media (min-width: 1024px) {
     .game-text.prose {
@@ -123,7 +391,311 @@ const jamInfo = [
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 1rem;
+    border-radius: 0;
     overflow: hidden;
+  }
+
+  /* Cyan = section markers and labels only (see DESIGN.md > Game page) */
+  .cyan {
+    color: var(--accent);
+  }
+
+  /* ---- Windows (same look as the game cards) ---- */
+  .win {
+    border: 2px solid #fff;
+    background: #000;
+  }
+  .win-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem 0.3rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: #000;
+    font-size: 0.875rem;
+    letter-spacing: 0.1em;
+  }
+  .win-bar i {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: #000;
+    flex: none;
+    margin-top: -0.15rem;
+  }
+  .win-bar span {
+    margin-left: 0.6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- Project info (stats screen) ---- */
+  .project-info {
+    margin-bottom: 3.5rem;
+  }
+  /* Cells separated by 2px grey lines (the gap shows the background); the
+     cells of the last row stretch, so there is never an empty hole */
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .stat {
+    flex: 1 1 11rem;
+    padding: 1rem 1.1rem 0.9rem;
+    background: #000;
+  }
+  .stat dt {
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .stat dd {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  /* ---- Numbered section titles: cyan outlined square + <Title /> + line ---- */
+  .game-section + .game-section {
+    margin-top: 4rem;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    padding-top: 0.2rem; /* VCR sits low */
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-size: 1.125rem;
+  }
+  .section-head h2 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .section-line {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  @media (min-width: 1024px) {
+    .section-head h2 {
+      font-size: 2.125rem;
+    }
+  }
+
+  /* ---- Lists of the text = quest logs (window, cyan checked boxes) ---- */
+  .game-text :global(ul) {
+    list-style: none;
+    padding: 0;
+    margin: 1.5em 0 2em;
+    border: 2px solid #fff;
+  }
+  .game-text :global(ul)::before {
+    content: "QUEST LOG";
+    display: block;
+    padding: 0.45rem 0.9rem 0.3rem 4.6rem;
+    font-family: "VCR", monospace;
+    font-size: 0.875rem;
+    letter-spacing: 0.1em;
+    color: #000;
+    /* three black squares, like the window bars */
+    background:
+      linear-gradient(#000, #000) 0.9rem 45% / 0.625rem 0.625rem no-repeat,
+      linear-gradient(#000, #000) 1.9rem 45% / 0.625rem 0.625rem no-repeat,
+      linear-gradient(#000, #000) 2.9rem 45% / 0.625rem 0.625rem no-repeat,
+      rgba(255, 255, 255, 0.95);
+  }
+  .game-text :global(ul > li) {
+    position: relative;
+    margin: 0;
+    padding: 0.7em 1.1em 0.7em 3em;
+  }
+  .game-text :global(ul > li + li) {
+    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  }
+  .game-text :global(ul > li)::before {
+    content: "";
+    position: absolute;
+    left: 1.1em;
+    top: 1.15em;
+    width: 0.95em;
+    height: 0.95em;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px #000;
+  }
+  .game-text :global(ul > li > p) {
+    margin: 0;
+  }
+
+  /* ---- Features: text + clip, alternating sides (clip on top on phones) ---- */
+  .feature {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .feature + .feature {
+    margin-top: 2.5rem;
+  }
+  .feature .clip {
+    order: -1;
+  }
+  .feature h3 {
+    font-size: 1.375rem;
+    margin-bottom: 0.6rem;
+  }
+  .feature-text p {
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  @media (min-width: 768px) {
+    .feature {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .feature .clip {
+      order: 0;
+    }
+    .feature--left .clip {
+      order: -1;
+    }
+  }
+  /* Zoomed clips (`zoom` / `focus` in the .md) stay inside their frame */
+  .clip-frame {
+    overflow: hidden;
+  }
+  /* The whole clip is always shown: portrait videos (phone games) get black
+     sides instead of being cropped */
+  .clip img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #000;
+  }
+  .clip-player {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .clip figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0.7rem 0.3rem;
+    border-top: 2px solid #fff;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Code windows ---- */
+  .code-win + .code-win {
+    margin-top: 1.5rem;
+  }
+  .code-win :global(pre) {
+    margin: 0;
+    padding: 1.1rem 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  /* Images (e.g. class diagram): window centered, 800px wide by default
+     (`width` in the .md to change it), full width on phones; click to
+     enlarge it in the viewer */
+  .code-win--image {
+    max-width: var(--image-width, 50rem);
+    margin-inline: auto;
+  }
+  @media (max-width: 639px) {
+    .code-win--image {
+      max-width: none;
+    }
+  }
+  .code-image {
+    display: block;
+    background: #fff;
+  }
+  .code-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* ---- Image viewer ---- */
+  .viewer {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: 96vw;
+    max-height: 94vh;
+    overflow: visible;
+  }
+  .viewer::backdrop {
+    background: rgba(0, 0, 0, 0.88);
+  }
+  .viewer-win {
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+  }
+  .viewer-bar {
+    flex: none;
+    padding-right: 0.35rem;
+  }
+  .viewer-bar span {
+    flex: 1;
+  }
+  .viewer-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-left: 0.75rem;
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+    transition:
+      background-color 150ms ease-in-out,
+      border-color 150ms ease-in-out;
+  }
+  .viewer-close:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .viewer-close:active {
+    transform: translate(1px, 1px);
+  }
+  .viewer-img {
+    display: block;
+    min-height: 0;
+    max-width: calc(96vw - 4px);
+    max-height: calc(94vh - 2.5rem);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: #fff;
+  }
+  :global(html.viewer-open) {
+    overflow: hidden;
+  }
+
+  /* global.css puts <pre>/<code> in VCR: code stays in JetBrains Mono here */
+  .code-win :global(pre),
+  .code-win :global(code) {
+    font-family: "JetBrains Mono", monospace !important;
+    font-weight: 400 !important;
   }
 </style>

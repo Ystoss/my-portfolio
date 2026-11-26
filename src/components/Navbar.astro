@@ -1,39 +1,49 @@
 ---
-import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
+import { NAV_LINKS as links } from "@/consts";
+
+// White = where you are (see DESIGN.md > The menu rule)
+const pathname = Astro.url.pathname;
+const isHome = pathname === "/";
 ---
 
-<nav class="w-full !z-[9999] py-5 px-4 bg-black/90 backdrop-blur-sm">
-  <div
-    class="w-full grid gap-4 md:px-5 place-items-center grid-cols-1 md:flex md:justify-between md:px-4"
-  >
-    <a href="/">
+<!--
+  Phones: one row (logo left, links right) to keep the fixed bar short.
+  From md: same row, bigger spacing, "/" separators.
+-->
+<nav class="w-full !z-[9999] py-3 md:py-5 px-4 bg-black/90 backdrop-blur-sm">
+  <div class="w-full flex items-center justify-between gap-3 md:px-4">
+    <a href="/" aria-current={isHome ? "page" : undefined}>
       <div
         id="logo"
-        class="pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-black bg-white scale-110 hover:text-white text-black px-4 transition-all ease-in-out"
+        data-home={isHome ? "true" : "false"}
+        class:list={[
+          "pt-2 pb-1 grid place-items-center select-none leading-none px-3 md:px-4 text-sm md:text-base hover:bg-accent hover:text-black transition-all ease-in-out",
+          isHome ? "bg-white text-black md:scale-110" : "bg-black text-white",
+        ]}
       >
         Homepage
       </div>
     </a>
-    <div class="flex flex-wrap gap-4 md:pr-5">
+    <div class="flex items-center gap-1 sm:gap-3 md:gap-4 md:pr-5 text-sm md:text-base">
       <div class="hidden md:block">/</div>
       {
         links.map((link) => {
+          // External links ("//…" or "https://…") are used as they are;
+          // internal ones get a leading "/"
           const href =
             link.href ?? link.title.toLowerCase().replaceAll(" ", "-");
-          const pathname = Astro.url.pathname.replace(
-            import.meta.env.BASE_URL,
-            "",
-          );
-          const subpath = pathname.match(/[^\/]+/g);
+          // Internal pages only: /games, /games/rush/... light up "Games"
           const isActive =
-            href === pathname || href === "/" + (subpath?.[0] || "");
+            !link.href &&
+            (pathname === `/${href}` || pathname.startsWith(`/${href}/`));
           return (
             <>
               <a
                 class:list={[{ "bg-white text-black": isActive }]}
-                class="hover:bg-white hover:text-black transition-all ease-in-out px-2 max-w-fit"
-                href={`/${href}`}
+                class="hover:bg-accent hover:text-black transition-all ease-in-out px-2 max-w-fit"
+                href={/^(https?:)?\/\//.test(href) ? href : `/${href}`}
                 target={link.href ? "_blank" : undefined}
+                aria-current={isActive ? "page" : undefined}
               >
                 <div>{link.title}</div>
               </a>
@@ -47,15 +57,18 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
 </nav>
 
 <script>
-  window.addEventListener("scroll", () => {
+  // Homepage only: the logo is white at the top of the page ("you are here"),
+  // then turns black once the page is scrolled. Other pages: always black.
+  function updateLogo() {
     const logo = document.getElementById("logo");
-    if (!logo) return;
-    if (window.scrollY > 100) {
-      logo.className =
-        "pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-white bg-black scale-100 hover:text-black text-white px-4 transition-all ease-in-out";
-    } else {
-      logo.className =
-        "pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-black bg-white scale-110 hover:text-white text-black px-4 transition-all ease-in-out";
-    }
-  });
+    if (!logo || logo.dataset.home !== "true") return;
+    const atTop = window.scrollY <= 100;
+    logo.classList.toggle("bg-white", atTop);
+    logo.classList.toggle("text-black", atTop);
+    logo.classList.toggle("md:scale-110", atTop);
+    logo.classList.toggle("bg-black", !atTop);
+    logo.classList.toggle("text-white", !atTop);
+  }
+  window.addEventListener("scroll", updateLogo, { passive: true });
+  document.addEventListener("astro:page-load", updateLogo);
 </script>

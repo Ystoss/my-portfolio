@@ -1,3 +1,6 @@
 *mp4 filter=lfs diff=lfs merge=lfs -text
 *.mkv filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# Small site videos stay in normal Git so Vercel can serve them
+public/videos/*.mp4 -filter -diff -merge

@@ -4,14 +4,14 @@ import { SITE_TITLE, NAV_LINKS } from "@/consts";
 const today = new Date();
 
 // Same LinkedIn URL as the navbar (stored as "//www.linkedin.com/...")
-const linkedinHref = NAV_LINKS.find((link) => link.title === "Linkedin")?.href ?? "";
+const linkedinHref = NAV_LINKS.find((link) => link.title === "LinkedIn")?.href ?? "";
 const linkedin = linkedinHref.startsWith("//") ? `https:${linkedinHref}` : linkedinHref;
 // Same PDF as the "Resume" link of the navbar
 const resume = `/${NAV_LINKS.find((link) => link.title === "Resume")?.href ?? ""}`;
 
-// Square white boxes; colors swap on hover like the navbar links
+// Square white boxes; cyan when targeted, sink when clicked (see DESIGN.md)
 const box =
-  "border-2 border-white p-4 min-h-[3.5rem] flex items-center justify-center gap-2 hover:bg-white hover:text-black transition-colors ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4";
+  "btn-press border-2 border-white p-4 min-h-[3.5rem] flex items-center justify-center gap-2 hover:bg-accent hover:border-accent hover:text-black";
 ---
 
 <!--

@@ -5,6 +5,17 @@ import Section from "@/components/Section.astro";
 import GameTabs from "@/components/GameTabs.astro";
 import Layout from "@/layouts/Layout.astro";
 import { KNOWN_TECH, ABOUT_ME } from "@/consts";
+
+// Skill rows on desktop (lg and up), in KNOWN_TECH order: 5 / 5 / 3 / 2.
+// Extra skills go on a last row. Below lg, the keys simply wrap.
+const SKILL_ROWS = [5, 5, 3, 2];
+const skillRows: string[][] = [];
+let skillIndex = 0;
+for (const size of SKILL_ROWS) {
+  skillRows.push(KNOWN_TECH.slice(skillIndex, skillIndex + size));
+  skillIndex += size;
+}
+if (skillIndex < KNOWN_TECH.length) skillRows.push(KNOWN_TECH.slice(skillIndex));
 ---
 
 <Layout title="Jules Abran | Gameplay Programmer">
@@ -18,15 +29,23 @@ import { KNOWN_TECH, ABOUT_ME } from "@/consts";
   <Section title="Hard Skills" full_screen={false}>
     <div class="w-full grid place-items-center">
       <div
-        class="w-full gap-4 flex flex-wrap px-3 max-w-xl text-lg justify-center"
+        class="w-full gap-3 sm:gap-5 flex flex-wrap px-3 max-w-[54rem] text-lg justify-center"
       >
-        {KNOWN_TECH.map((x) => <Breadcrumb title={x} />)}
+        {
+          skillRows.map((row) => (
+            <div class="contents lg:flex lg:w-full lg:gap-5 lg:justify-center">
+              {row.map((x) => (
+                <Breadcrumb title={x} />
+              ))}
+            </div>
+          ))
+        }
       </div>
     </div>
   </Section>
  <Section title="About Me">
   <div class="w-full grid place-items-center">
-    <div class="max-w-4xl text-xl md:text-lg opacity-90 text-center">
+    <div class="max-w-4xl text-lg opacity-90 text-center font-reading">
       {ABOUT_ME.split(/\n\s*\n/).map((paragraph) => (
         <p class="mb-4">{paragraph.trim()}</p>
       ))}

@@ -6,6 +6,17 @@ order: 2
 engine: "Unity C#"
 heroImage: "/RushHero.png"
 heroVideo: "QiJJmrZyCulNj6nmeUAMbSwluOW3hdA0200KrLkYPfuQg"
+previewStart: 95
+teamSize: "Solo"
+duration: "1.5 months"
+# Game page sections (see content.config.ts). Empty = section not shown.
+features: []
+code:
+  - file: "Dependency diagram"
+    image: "/diagrams/RushDependencies.png"
+    alt: "Dependency diagram of the game: GameManager, Level Manager, menus, HUD, Cube, CubeSpawner, Target and the TickManager singleton, with method calls, getters and events between them"
+    width: "100%"
+skills: ["Level Design", "Gameplay Systems", "Juiciness", "Game UI / UX"]
 ---
 
 Rush is a puzzle game built around two phases: first, the player places tiles in the level to redirect the cubes, then they test their solution. The entire game relies on a precise tick-based rhythm.
