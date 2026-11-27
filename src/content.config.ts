@@ -75,6 +75,9 @@ const games = defineCollection({
       .default([]),
     // "Skills involved" section: shown after the engine keys (Unity, C#…)
     skills: z.array(z.string()).default([]),
+    // itch.io page of the game: a "View on itch.io" button at the bottom of
+    // the game page. Leave it out = no button.
+    itch: z.string().url().optional(),
     // true = only visible in local dev (npm run dev), hidden on the live site
     draft: z.boolean().default(false),
   }),

@@ -26,6 +26,7 @@ const {
   features = [],
   code = [],
   skills = [],
+  itch,
 } = Astro.props;
 
 // Game jams: [Jam: …] [Theme: …] [Team: …] under the title
@@ -336,6 +337,21 @@ const timecode = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 6
       >
         &larr; All games
       </a>
+      <!-- Only for the projects that have an itch.io page (`itch:` in the .md) -->
+      {itch && (
+        <a
+          href={itch}
+          target="_blank"
+          rel="noopener"
+          class="btn-press border-2 border-white px-5 pt-3 pb-2 min-h-[3rem] inline-flex items-center justify-center gap-2 hover:bg-accent hover:border-accent hover:text-black"
+        >
+          View on itch.io
+          <svg class="w-4 h-4 -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M9 7h8v8"></path>
+          </svg>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      )}
       {next && (
         <a
           href={`/games/${next.slug}`}

@@ -169,7 +169,8 @@ One template for every project (`src/layouts/BlogPost.astro`), in this order:
      is empty.
    - `<Skills involved />`: engine keys (from `engine`) then `skills`, as
      small keyboard keys (17px).
-4. Bottom links (All games / Next project).
+4. Bottom links: All games / View on itch.io (only when `itch` is set) /
+   Next project.
 
 ## Adding a project
 
@@ -211,5 +212,6 @@ code:
     alt: "What the image shows"
     width: "50%"                # optional, default 800px
 skills: ["Game Feel", "Level Design"]
+itch: "https://…itch.io/…"   # optional: "View on itch.io" button
 draft: true              # only visible with npm run dev; remove to publish
 ```
