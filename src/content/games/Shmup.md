@@ -2,7 +2,7 @@
 title: "Stellar Outlaw"
 description: "First project, in association with a Sound Design student. Arcade Shmup with a boss phase in sync with music"
 gametype: "Shmup"
-order: 1
+order: 5
 engine: "Godot C#"
 heroImage: "/ShmupHero.png"
 heroVideo: "pf02f00Q01f67WE2XIS6JrkuoFWn8a02h00LHV1O01uEKBIPM"

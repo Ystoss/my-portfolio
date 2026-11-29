@@ -44,8 +44,9 @@ const stats = [
   { label: "Engine", value: engine },
 ].filter((stat) => stat.value);
 
-// Skills involved: engine and language first ("Unity C#" -> Unity, C#), then the skills
-const skillKeys = [...(engine ? engine.split(" ") : []), ...skills];
+// Skills involved: engine and language first ("Unity C#" -> Unity, C#;
+// "Unreal Engine Blueprint" -> Unreal Engine, Blueprint), then the skills
+const skillKeys = [...(engine ? (engine.match(/Unreal Engine|\S+/g) ?? []) : []), ...skills];
 
 // Numbered sections (01, 02…): an empty section is not shown and the
 // numbers follow the sections that are actually on the page

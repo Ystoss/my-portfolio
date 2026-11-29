@@ -2,7 +2,7 @@
 title: "Rush"
 description: "A remake of Rush by Two Tribes with my own universe and game feel. Solo project"
 gametype: "Puzzle Game"
-order: 2
+order: 3
 engine: "Unity C#"
 heroImage: "/RushHero.png"
 heroVideo: "QiJJmrZyCulNj6nmeUAMbSwluOW3hdA0200KrLkYPfuQg"
