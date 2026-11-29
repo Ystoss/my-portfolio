@@ -29,11 +29,11 @@ const {
   itch,
 } = Astro.props;
 
-// Game jams: [Jam: …] [Theme: …] [Team: …] under the title
+// Game jams: [Jam: …] [Theme: …] under the title (the team is in the
+// project info window)
 const jamInfo = [
   jamName && `[Jam: ${jamName}]`,
   jamTheme && `[Theme: ${jamTheme}]`,
-  teamSize && `[Team: ${teamSize}]`,
 ].filter(Boolean);
 
 // Project info window ("stats screen"): only the fields that are filled in
@@ -122,7 +122,7 @@ const timecode = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 6
   document.addEventListener("astro:page-load", initImageViewer);
 </script>
 
-<Layout title={`${title} | Jules Abran`} description={description} image={heroImage}>
+<Layout title={`${title} | Jules Abran`} description={description?.replace(/\*\*/g, "")} image={heroImage}>
   <!--
     Centered column for title, text and bottom links. It gets wider on big
     screens (less empty space on the sides) and the text grows with it, so
@@ -142,7 +142,7 @@ const timecode = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 6
         </p>
       )}
       {description && (
-        <p class="mt-4 font-reading text-base lg:text-lg 2xl:text-xl text-white/80">{description}</p>
+        <p class="mt-4 font-reading text-base lg:text-lg 2xl:text-xl text-white/80">{description.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong class="font-bold text-white">{part}</strong> : part))}</p>
       )}
     </header>
 

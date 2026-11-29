@@ -78,7 +78,8 @@ const preview = heroVideo
         )}
 
         <p class="card-excerpt font-reading text-white/80 text-sm leading-relaxed mb-6 line-clamp-2">
-          {excerpt}
+          {/* **text** = bold (e.g. a game jam's theme) */}
+          {excerpt.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong class="font-bold text-white">{part}</strong> : part))}
         </p>
 
         <p

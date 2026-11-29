@@ -1,12 +1,13 @@
 ---
 title: "Rush"
-description: "Copy of the game Rush by Two Tribes with my own universe and game feel. Solo project"
+description: "A remake of Rush by Two Tribes with my own universe and game feel. Solo project"
 gametype: "Puzzle Game"
 order: 2
 engine: "Unity C#"
 heroImage: "/RushHero.png"
 heroVideo: "QiJJmrZyCulNj6nmeUAMbSwluOW3hdA0200KrLkYPfuQg"
 previewStart: 95
+role: "Solo developer"
 teamSize: "Solo"
 duration: "1.5 months"
 # Game page sections (see content.config.ts). Empty = section not shown.

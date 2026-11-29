@@ -7,6 +7,7 @@ engine: "Godot C#"
 heroImage: "/SokobanHero.jpg"
 heroVideo: "C4gK01bcz6bMvVGCHbzKmmqC9L9wVspz8mWrVN2TmB00Y"
 previewStart: 232
+role: "Gameplay Programmer"
 teamSize: "5 Gameplay Programmers"
 duration: "2 months"
 # Game page sections (see content.config.ts). Empty = section not shown.

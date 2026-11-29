@@ -8,6 +8,7 @@ category: "prototypes"
 heroImage: "/OBGHero.png"
 heroVideo: "02WdOlqsuAsi2ZFvaPh5H82uegs96JDrMhIUoqd8F6JI"
 previewStart: 48
+role: "Solo developer"
 teamSize: "Solo"
 duration: "3 weeks"
 # Game page sections (see content.config.ts). Empty = section not shown.

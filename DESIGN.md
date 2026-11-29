@@ -192,7 +192,7 @@ jamName: "…"             # under the title of the game page
 jamTheme: "…"
 # Project info window (any project, optional)
 role: "…"
-teamSize: "…"            # also shown in the jam info line
+teamSize: "…"
 duration: "…"
 # Game page sections (empty = not shown)
 features:

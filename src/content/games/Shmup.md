@@ -1,12 +1,13 @@
 ---
-title: "Shoot'Em Up"
+title: "Stellar Outlaw"
 description: "First project, in association with a Sound Design student. Arcade Shmup with a boss phase in sync with music"
-gametype: "Action / Arcade game"
+gametype: "Shmup"
 order: 1
 engine: "Godot C#"
 heroImage: "/ShmupHero.png"
 heroVideo: "pf02f00Q01f67WE2XIS6JrkuoFWn8a02h00LHV1O01uEKBIPM"
 previewStart: 80
+role: "Solo developer, with music and sound by a sound design student"
 teamSize: "Solo"
 duration: "1.5 months"
 # Game page sections (see content.config.ts). Empty = section not shown.

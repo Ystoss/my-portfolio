@@ -7,6 +7,7 @@ engine: "Unity C#"
 heroImage: "/PlatformerHero.png"
 heroVideo: "6mcAGqUqeiI176R1cFBhSismZp7ySEneoMlPUL2ZHfo"
 previewStart: 400
+role: "Gameplay Programmer / Level Designer / Game Designer"
 teamSize: "12 people"
 duration: "2 months"
 # Game page sections (see content.config.ts). Empty = section not shown.
@@ -23,7 +24,66 @@ features:
     text: "I implemented this interactive piano in collaboration with a music and sound design student and a game art student."
     start: 248 # 4:08
     end: 257 # 4:17
-code: []
+code:
+  - file: "Ground detection: multiple raycasts, one-way platforms and step-on interactions"
+    lang: "csharp"
+    code: |
+      private void CheckGround()
+      {
+          Collider2D lFloor = null;
+          // HashSet: an object hit by several rays only reacts once
+          _Steppables.Clear();
+
+          // Several rays along the bottom of the character, so edges are detected too
+          for (int i = 0; i < _NRayCastTopBot; i++)
+          {
+              _Hit = Physics2D.Raycast(transform.position + _BottomRaycastsOriginsOffsets[i],
+                  Vector2.down, _GroundRayLength, _RaycastLayerMask);
+
+              if (!_Hit.collider)
+                  continue;
+
+              if (_Hit.collider.TryGetComponent(out ISteppable lSteppable))
+                  _Steppables.Add(lSteppable);
+
+              if (!lFloor && IsValidGround(_Hit.collider))
+                  lFloor = _Hit.collider;
+          }
+
+          bool lIsFloorTrampo = lFloor && lFloor.TryGetComponent(out Trampoline _);
+
+          // Landing: stop falling and snap the character on top of the floor
+          if (lFloor && !IsOnFloor && _Velocity.y <= 0f)
+          {
+              _Velocity.y = 0f;
+              if (!lIsFloorTrampo)
+                  RuntimeManager.PlayOneShot(FALL_PATH, transform.position);
+              transform.position = new(
+                  transform.position.x,
+                  lFloor.bounds.max.y + _HalfSize.y,
+                  transform.position.z);
+              OnFloorHit?.Invoke();
+          }
+          IsOnFloor = lFloor && !lIsFloorTrampo;
+
+          // Each steppable object handles its own reaction (breaking platform, etc.)
+          foreach (ISteppable lObj in _Steppables)
+              lObj.DoStepOnInteraction(this);
+      }
+
+      private bool IsValidGround(Collider2D pCollider)
+      {
+          if (!pCollider)
+              return false;
+
+          if (pCollider.CompareTag(_PlatformTag))
+              return true;
+
+          if (checkOneWay && pCollider.CompareTag(_OneWayPlatformTag))
+              return true;
+
+          return false;
+      }
 skills: ["Custom Physics & Collisions", "Game Feel", "Level Design", "Git"]
 ---
 
