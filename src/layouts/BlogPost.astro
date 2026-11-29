@@ -27,6 +27,7 @@ const {
   code = [],
   skills = [],
   itch,
+  award,
 } = Astro.props;
 
 // Game jams: [Jam: …] [Theme: …] under the title (the team is in the
@@ -137,6 +138,12 @@ const timecode = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 6
         [{gametype}]{engine && ` [${engine}]`}
       </p>
       <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">{title}</h1>
+      {/* Game jams: award won, same accent badge as on the card */}
+      {award && (
+        <p class="inline-block mt-3 bg-accent text-black px-2 pt-1 pb-0.5 text-sm font-medium tracking-widest">
+          Award: {award}
+        </p>
+      )}
       {category === "jams" && jamInfo.length > 0 && (
         <p class="mt-3 text-white font-medium tracking-widest text-sm lg:text-base">
           {jamInfo.join(" ")}

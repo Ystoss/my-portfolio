@@ -6,8 +6,9 @@ const today = new Date();
 // Same LinkedIn URL as the navbar (stored as "//www.linkedin.com/...")
 const linkedinHref = NAV_LINKS.find((link) => link.title === "LinkedIn")?.href ?? "";
 const linkedin = linkedinHref.startsWith("//") ? `https:${linkedinHref}` : linkedinHref;
-// Same PDF as the "Resume" link of the navbar
-const resume = `/${NAV_LINKS.find((link) => link.title === "Resume")?.href ?? ""}`;
+// Same itch.io page as the navbar
+const itchHref = NAV_LINKS.find((link) => link.title === "itch.io")?.href ?? "";
+const itch = itchHref.startsWith("//") ? `https:${itchHref}` : itchHref;
 
 // Square white boxes; cyan when targeted, sink when clicked (see DESIGN.md)
 const box =
@@ -30,12 +31,12 @@ const box =
   <div class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10 px-4">
 
     <!-- Gauche -->
-    <a href={resume} target="_blank" rel="noopener" class={box}>
-      Resume
+    <a href={itch} target="_blank" rel="noopener" class={box}>
+      itch.io
       <svg class="w-4 h-4 -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M9 7h8v8"></path>
       </svg>
-      <span class="sr-only">(PDF, opens in a new tab)</span>
+      <span class="sr-only">(opens in a new tab)</span>
     </a>
 
     <!-- Centre -->

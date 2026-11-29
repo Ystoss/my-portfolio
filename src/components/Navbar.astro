@@ -40,7 +40,7 @@ const isHome = pathname === "/";
             <>
               <a
                 class:list={[{ "bg-white text-black": isActive }]}
-                class="hover:bg-accent hover:text-black transition-all ease-in-out px-2 max-w-fit"
+                class="hover:bg-accent hover:text-black transition-all ease-in-out px-1 sm:px-2 max-w-fit"
                 href={/^(https?:)?\/\//.test(href) ? href : `/${href}`}
                 target={link.href ? "_blank" : undefined}
                 aria-current={isActive ? "page" : undefined}

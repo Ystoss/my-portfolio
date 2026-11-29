@@ -21,6 +21,10 @@ export const NAV_LINKS: Array<{ title: string; href?: string }> = [
     href: "//www.linkedin.com/in/jules-abran-638689328/",
   },
   {
+    title: "itch.io",
+    href: "//ystos.itch.io",
+  },
+  {
     title: "Resume",
     href: "files/ABRAN_Jules_CV_2026.pdf",
   },
