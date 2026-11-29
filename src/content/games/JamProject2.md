@@ -52,6 +52,7 @@ code:
           }
       }
 skills: ["Game Feel", "Juiciness", "Git"]
+itch: "https://ystos.itch.io/space-janitors"
 ---
 
 The humans keep trashing their only planet, so you've been sent as a Space Janitor to tidy up their mess! Vacuum the garbage they throw away and the pollution they cause, put out forest fires and try to avoid irreversible damage to the planet. See how long you can last before the humans trash everything anyway.

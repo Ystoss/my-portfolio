@@ -14,7 +14,7 @@ duration: "3 weeks"
 # Game page sections (see content.config.ts). Empty = section not shown.
 features: []
 code: []
-skills: ["Game UI / UX"]
+skills: ["Game UI / UX", "Game Design"]
 ---
 
 I designed a mobile serious game aimed at teaching the fundamentals of game feel through direct player experimentation with one major constraint: the game uses only one button: the whole screen.

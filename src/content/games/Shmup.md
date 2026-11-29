@@ -24,7 +24,7 @@ code:
   - file: "Inheritance overview and classes"
     image: "/diagrams/ShmupClasses.png"
     alt: "Class diagram of the game: GameObject and its subclasses (Movable, Collectable, Obstacle, enemies, player), the TickEvent classes and the managers"
-skills: ["Game Feel", "Juiciness", "Game UI / UX"]
+skills: ["Game Feel", "Juiciness", "Game UI / UX", "Game Design"]
 ---
 
 The goal was to create a fast-paced action game satisfying to play with the use of a lot of player feedback and effects.

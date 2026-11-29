@@ -13,6 +13,7 @@ type Props = {
   draft?: boolean;
   heroVideo?: string;
   previewStart?: number;
+  previewDuration?: number;
 };
 
 const {
@@ -26,6 +27,7 @@ const {
   draft,
   heroVideo,
   previewStart = 0,
+  previewDuration = 4,
 } = Astro.props;
 
 // Cards use a light thumbnail (public/thumbs/<image name>.webp, ~720px wide)
@@ -35,10 +37,11 @@ const thumb = image ? `/thumbs/${path.parse(image).name}.webp` : "";
 const cardImage =
   thumb && fs.existsSync(path.join(process.cwd(), "public", thumb)) ? thumb : image;
 
-// 4-second animated preview of the game (Mux), shown on hover on desktop.
-// `previewStart` (seconds) is set in the game's Markdown file.
+// Animated preview of the game (Mux), shown on hover on desktop.
+// `previewStart` and `previewDuration` (seconds, default 4) are set in the
+// game's Markdown file.
 const preview = heroVideo
-  ? `https://image.mux.com/${heroVideo}/animated.webp?start=${previewStart}&end=${previewStart + 4}&height=270&fps=15`
+  ? `https://image.mux.com/${heroVideo}/animated.webp?start=${previewStart}&end=${previewStart + previewDuration}&height=270&fps=15`
   : undefined;
 ---
 

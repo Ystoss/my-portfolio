@@ -84,7 +84,7 @@ code:
 
           return false;
       }
-skills: ["Custom Physics & Collisions", "Game Feel", "Level Design", "Git"]
+skills: ["Custom Physics & Collisions", "Game Feel", "Level Design", "Game Design", "Git"]
 ---
 
 This platformer project was made over the course of 2 months with a team of 12 people: 3 gameplay programmers, 7 game artists and 2 sound designers.

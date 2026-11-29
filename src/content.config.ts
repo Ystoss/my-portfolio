@@ -17,6 +17,8 @@ const games = defineCollection({
     heroVideoFile: z.string().optional(),
     // Second of the video where the 4s animated preview of the card starts
     previewStart: z.number().optional(),
+    // Length of that preview in seconds (default 4, 10 max for Mux)
+    previewDuration: z.number().min(1).max(10).optional(),
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
     // Which tab the project appears in: Games, Game Jams or Prototypes
