@@ -16,7 +16,7 @@ code: []
 skills: ["Game Feel", "Gameplay Systems", "Game Design", "Level Design", "Perforce"]
 ---
 
-A runner sneaks at night into a skyscraper under construction, in the heart of a cyberpunk megacity, to map the building for an anti-system sabotage, then reach the extraction point. No combat, no takedowns: you slip past security robots, drones and cameras with Mirror's Edge-style parkour, in a readable stealth inspired by Volume. The game is intentionally kept in blocking, to focus on gameplay and game feel.
+A runner sneaks at night into a skyscraper under construction, in the heart of a cyberpunk megacity, to map the building for an anti-system sabotage, then reach the extraction point. No combat, no takedowns: you slip past security robots, drones and cameras with Mirror's Edge-style parkour, in a readable stealth inspired by Volume. The game is intentionally kept in blockout, to focus on gameplay and game feel.
 
 As the only developer, I handle the whole game, including:
 
